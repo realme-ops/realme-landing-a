@@ -533,6 +533,57 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
 .float-reserve:hover { background: var(--olive-light); }
 
+
+/* ── 플랜 선택 (2026-11-30 시안) — 파인딩·원데이 카드를 눌러 고른다. 멤버십은 안내만 ── */
+.plan-select { position: relative; cursor: pointer; padding-left: 46px; transition: border-color .15s, background .15s, box-shadow .15s; }
+.plan-select:hover { border-color: var(--olive-border); }
+.plan-select .plan-radio { position: absolute; left: 16px; top: 20px; width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--white-15); background: var(--black-card); transition: all .15s; }
+.plan-select.selected { border: 1.5px solid var(--olive); background: var(--olive-dim); box-shadow: 0 2px 12px rgba(58,64,71,0.14); }
+.plan-select.selected .plan-radio { border-color: var(--olive); background: radial-gradient(circle, var(--olive) 44%, transparent 52%); }
+.plan-select:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
+.vsl-card { margin: 0 0 28px; }
+/* ── 결제 전 안내 영상 카드 (2026-10-07) — 카드가 화면에 들어오면 음소거 자동재생, 소리는 탭으로 ── */
+.vsl-title {
+  font-size: 18px; font-weight: 800; color: var(--white);
+  letter-spacing: -0.3px; word-break: keep-all; margin-bottom: 4px;
+}
+.vsl-sub {
+  font-size: 13px; color: var(--white-70); word-break: keep-all;
+  margin-bottom: 12px; line-height: 1.5;
+}
+.vsl-frame {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  border-radius: 12px; overflow: hidden; background: #000;
+  border: 1px solid var(--white-15);
+}
+.vsl-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.vsl-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vsl-sound {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  border: 0; border-radius: 999px; padding: 10px 18px;
+  background: rgba(255,255,255,0.95); color: var(--olive);
+  font-family: var(--font-body); font-size: 14px; font-weight: 800;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3); cursor: pointer; white-space: nowrap;
+}
+.vsl-sound[hidden] { display: none; }
+.vsl-play {
+  position: absolute; inset: 0; width: 100%; border: 0; padding: 0;
+  background: rgba(0,0,0,0.18); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.vsl-play[hidden] { display: none; }
+.vsl-play span {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: rgba(255,255,255,0.92);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+}
+.vsl-play span::after {
+  content: ""; margin-left: 5px;
+  border-left: 22px solid var(--olive);
+  border-top: 13px solid transparent; border-bottom: 13px solid transparent;
+}
 </style>
 </head>
 <body>
@@ -552,27 +603,40 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <h1 class="page-title">처음 방문이라면,<br>여기서 시작하세요.</h1>
   <p class="page-sub">얼굴형·체형·피부톤 정밀 분석부터 실제 스타일링 완성까지,<br>당신에게 맞는 플랜을 선택하세요.</p>
 
-  <!-- 상품 소개 -->
-  <p class="plans-label">Service Plans</p>
+  <!-- 예약 전 안내 영상 (2026-11-30 시안 · secret-checkout 과 같은 영상) -->
+  <div class="vsl-card" id="vsl-card">
+    <p class="vsl-title">예약 전, 망설여지는 게 있다면</p>
+    <p class="vsl-sub">신청 후 궁금해하시는 것들, 디렉터가 직접 답합니다 · 5분</p>
+    <div class="vsl-frame" id="vsl-frame">
+      <img src="https://i.ytimg.com/vi/30-NQ5clPIY/maxresdefault.jpg" alt="리얼미 디렉터 안내 영상" width="1280" height="720">
+      <button class="vsl-play" type="button" id="vsl-play" aria-label="영상 재생" hidden><span></span></button>
+      <button class="vsl-sound" type="button" id="vsl-sound" hidden>🔊 소리 켜기</button>
+    </div>
+  </div>
 
-  <div data-sec="booking_s01_plans" class="plan-view">
+  <!-- 상품 소개 + 플랜 선택 -->
+  <p class="plans-label">플랜 선택</p>
+
+  <div data-sec="booking_s01_plans" class="plan-view plan-select" data-plan="finding" role="button" tabindex="0">
+    <div class="plan-radio"></div>
     <div class="plan-head">
       <div class="plan-head-left">
         <span class="plan-name">파인딩(Finding) 플랜</span>
-        <span class="plan-head-first">프라이빗 룸에서 1:1 진단 (30분)</span>
+        <span class="plan-badge-top" style="align-self:flex-start;opacity:.75;white-space:nowrap;border-radius:8px;">선착순 100명 마감 · 성원에 감사드립니다</span>
       </div>
       <div class="plan-price-stack">
         <span class="price-line-bottom"><span class="price-final">200,000원</span></span>
       </div>
     </div>
-    <span class="plan-badge-top" style="align-self:flex-start;opacity:.75;white-space:normal;text-align:center;line-height:1.45;border-radius:8px;">선착순 100명 마감<br>성원에 감사드립니다</span>
     <div class="plan-desc">
+      <span>프라이빗 룸에서 1:1 진단 (30분)</span>
       <span>타인이 보는 나의 이미지 진단 (체형·얼굴형·피부타입 등)</span>
       <span>진단 결과 (PDF) 제공</span>
     </div>
   </div>
 
-  <div class="plan-view">
+  <div class="plan-view plan-select" data-plan="oneday" role="button" tabindex="0">
+    <div class="plan-radio"></div>
     <div class="plan-head">
       <div class="plan-head-left">
         <span class="plan-name">원데이(One-day) 플랜</span>
@@ -593,7 +657,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </div>
 
-  <div data-sec="booking_s02_plans_end" class="plan-view">
+  <div data-sec="booking_s02_plans_end" class="plan-view plan-select" data-plan="membership" role="button" tabindex="0">
+    <div class="plan-radio"></div>
     <div class="plan-head">
       <div class="plan-head-left">
         <span class="plan-name">멤버십(Membership)</span>
@@ -602,17 +667,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="plan-price-stack"><span class="price-final">1,000,000원~</span></div>
     </div>
     <div class="plan-desc">
-      <span>3가지 멤버십 운영 (Essential · Signature · Iconic)</span>
+      <span>적립금으로 이용하는 스타일링 서비스</span>
       <span>원데이 플랜 무료 진행</span>
       <span>리얼미 프리미엄 착장 구매 가능</span>
       <span>시즌별 착장 추천 및 이미지 업데이트 관리</span>
     </div>
   </div>
+  <p class="error-msg" id="err-plan">플랜을 선택해주세요</p>
 
   <div class="info-box">
     <div class="info-row">
       <span class="info-icon">✨</span>
-      <span>예약하시면 <strong style="color:var(--olive-light);">수석 디렉터</strong>가 직접 진행해요</span>
+      <span style="word-break:keep-all;">평일 예약 시 <strong style="color:var(--olive-light);">수석 디렉터</strong> 직접 진행, 주말 랜덤 배정</span>
     </div>
   </div>
 
@@ -787,6 +853,24 @@ function getInflowChannel() {
   } catch (e) { return 'direct'; }
 }
 
+// ── 플랜 선택 (2026-11-30 시안) ──────────────────────────────
+// 명단 '플랜 선택' 칸에 적히는 값은 secret-checkout 과 같은 표기를 쓴다(집계 스크립트가 '파인딩'/'원데이'로 가른다).
+var PLANS = { finding: { label: '파인딩 정가' }, oneday: { label: '원데이 50%' }, membership: { label: '멤버십' } };
+var selectedPlan = '';
+document.querySelectorAll('.plan-select').forEach(function (card) {
+  function choose() {
+    selectedPlan = card.getAttribute('data-plan');
+    document.querySelectorAll('.plan-select').forEach(function (c) {
+      c.classList.toggle('selected', c === card);
+      c.setAttribute('aria-pressed', c === card ? 'true' : 'false');
+    });
+    showError('err-plan', false);
+    try { if (typeof window.gtag === 'function') window.gtag('event', 'plan_select', { plan: selectedPlan, landing: resolveLanding() }); } catch (e) {}
+  }
+  card.addEventListener('click', choose);
+  card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
+});
+
 // ── 연락처 자동 하이픈 ──────────────────────────────────────
 document.getElementById('input-phone').addEventListener('input', function(e) {
   let v = e.target.value.replace(/\D/g, '').slice(0, 11);
@@ -809,6 +893,11 @@ function validate() {
   const consentPrivacy = document.getElementById('input-consent-privacy').checked;
 
   let valid = true;
+
+  if (!selectedPlan) {
+    showError('err-plan', true); valid = false;
+    document.querySelector('.plan-select').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else showError('err-plan', false);
 
   if (!name) { showError('err-name', true); valid = false; }
   else showError('err-name', false);
@@ -843,7 +932,7 @@ document.getElementById('btn-reserve').addEventListener('click', function() {
   if (typeof fbq === 'function') fbq('track', 'InitiateCheckout', { value: 20000, currency: 'KRW' });
   // PaymentClick = 결제 진입(결제창 연 사람). 시크릿 페이지와 동일 명칭 — 리타겟팅 제외 조건이
   // 양 퍼널을 한 이벤트로 커버하기 위함 (2026-08-06). InitiateCheckout은 페이지마다 의미가 달라 제외용으로 못 씀.
-  if (typeof fbq === 'function') fbq('trackCustom', 'PaymentClick', { value: 20000, currency: 'KRW', landing: landingId });
+  if (typeof fbq === 'function') fbq('trackCustom', 'PaymentClick', { value: 20000, currency: 'KRW', landing: landingId, plan: selectedPlan });
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ event: 'begin_checkout', value: 20000, currency: 'KRW' });
 
@@ -864,6 +953,8 @@ document.getElementById('btn-reserve').addEventListener('click', function() {
         phone: phone,
         inflow_channel: inflow,
         landing: landingId,
+        plan: selectedPlan,                    // finding | oneday (2026-11-30)
+        plan_label: PLANS[selectedPlan].label,   // 명단 '플랜 선택' 칸에 그대로 적히는 값
         // 소재 귀속용 (2026-08-27). Apps Script 에 대응 열을 추가해야 시트에 기록된다.
         utm_source: RM_UTM.utm_source || '',
         utm_medium: RM_UTM.utm_medium || '',
@@ -901,7 +992,8 @@ document.getElementById('btn-reserve').addEventListener('click', function() {
   fetch(CREATE_PAYMENT_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: name, phone: phone })
+    // 결제 서버는 finding|oneday 만 받아본 값이라, 멤버십은 지금 라이브와 같게 플랜 없이 보낸다(명단 시트에는 '멤버십'으로 적힘)
+    body: JSON.stringify(selectedPlan === 'membership' ? { name: name, phone: phone } : { name: name, phone: phone, plan: selectedPlan })
   })
     .then(function(r) { return r.json(); })
     .then(function(res) {
@@ -954,6 +1046,102 @@ document.getElementById('float-reserve').addEventListener('click', function() {
     });
   }, { threshold: 0, rootMargin: "0px 0px -35% 0px" });
   secs.forEach(function (el) { io.observe(el); });
+})();
+</script>
+<script>
+// ── 결제 전 안내 영상 (2026-10-07) ─────────────────────────────
+// 카드가 화면에 들어오면 유튜브 IFrame API 로드 → 음소거 자동재생(브라우저 정책상 소리는 탭 필요).
+// 자동재생이 막히면(iOS 저전력 등) 재생 버튼을 띄우고, 탭하면 소리 켜서 재생.
+// GA4 커스텀 이벤트: vsl_start / vsl_unmute / vsl_progress(25·50·75) / vsl_complete / vsl_autoplay_blocked
+// (향상된 측정의 video_* 와 이름을 일부러 다르게 둠 — 중복 집계 방지)
+(function () {
+  var VID = '30-NQ5clPIY';
+  var card = document.getElementById('vsl-card');
+  var frame = document.getElementById('vsl-frame');
+  var playBtn = document.getElementById('vsl-play');
+  var soundBtn = document.getElementById('vsl-sound');
+  if (!card || !frame || !playBtn || !soundBtn) return;
+  var player = null, timer = null, started = false, unmuted = false, loaded = false;
+  var marks = { 25: false, 50: false, 75: false };
+  function fire(name, extra) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, Object.assign({ video_id: VID, video_title: '결제전_안내영상', landing: resolveLanding() }, extra || {})); } catch (e) {}
+  }
+  function poll() {
+    if (!player || typeof player.getCurrentTime !== 'function') return;
+    var d = player.getDuration(), t = player.getCurrentTime();
+    if (!d) return;
+    var p = Math.floor(t / d * 100);
+    [25, 50, 75].forEach(function (m) {
+      if (!marks[m] && p >= m) { marks[m] = true; fire('vsl_progress', { video_percent: m }); }
+    });
+    if (!unmuted && typeof player.isMuted === 'function' && !player.isMuted()) {
+      unmuted = true; soundBtn.hidden = true; fire('vsl_unmute', { via: 'player' });
+    }
+  }
+  function onState(e) {
+    if (e.data === 1) {
+      playBtn.hidden = true;
+      if (!started) { started = true; fire('vsl_start', { muted: player.isMuted() }); if (player.isMuted()) soundBtn.hidden = false; }
+      if (!timer) timer = setInterval(poll, 1000);
+    } else if (timer) { clearInterval(timer); timer = null; }
+    if (e.data === 0) { soundBtn.hidden = true; fire('vsl_complete', { video_percent: 100 }); }
+  }
+  function onReady() {
+    try { player.mute(); player.playVideo(); } catch (err) {}
+    // 자동재생 차단 판정: 버퍼링(3) 중이면 아직 기다리고, 미시작(-1)·대기(5)·일시정지(2)로 멈춰 있을 때만 차단으로 본다
+    var tries = 0;
+    setTimeout(function check() {
+      if (started) return;
+      var st = -1; try { st = player.getPlayerState(); } catch (err) {}
+      if ((st === 3 || st === 1) && tries < 4) { tries++; setTimeout(check, 2000); return; }
+      playBtn.hidden = false; fire('vsl_autoplay_blocked', { state: st });
+    }, 3000);
+  }
+  function mount() {
+    if (loaded) return; loaded = true;
+    var el = document.createElement('div'); el.id = 'vsl-player';
+    frame.insertBefore(el, playBtn);
+    player = new YT.Player('vsl-player', {
+      host: 'https://www.youtube-nocookie.com',
+      videoId: VID,
+      playerVars: { autoplay: 1, mute: 1, rel: 0, playsinline: 1, modestbranding: 1 },
+      events: { onReady: onReady, onStateChange: onState }
+    });
+  }
+  var apiRequested = false;
+  function loadApi() {
+    if (apiRequested) return; apiRequested = true;
+    if (window.YT && window.YT.Player) { mount(); return; }
+    var prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () { if (typeof prev === 'function') prev(); mount(); };
+    var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+  }
+  soundBtn.addEventListener('click', function () {
+    if (!player) return;
+    try { player.unMute(); player.setVolume(100); if (player.getPlayerState() !== 1) player.playVideo(); } catch (err) {}
+    unmuted = true; soundBtn.hidden = true; fire('vsl_unmute', { via: 'button' });
+  });
+  playBtn.addEventListener('click', function () {
+    if (!player) return;
+    try { player.unMute(); player.setVolume(100); player.playVideo(); } catch (err) {}
+    unmuted = true; playBtn.hidden = true; soundBtn.hidden = true; fire('vsl_unmute', { via: 'play' });
+  });
+  // 카드가 뷰포트 근처(±200px)면 로드. IntersectionObserver 가 안 울리는 환경(일부 웹뷰·에뮬레이션)을 위해
+  // 1.5초 뒤 좌표로 한 번 더 확인하고, 스크롤·탭 복귀 때도 확인한다.
+  function nearViewport() {
+    var r = card.getBoundingClientRect();
+    return r.top < window.innerHeight + 200 && r.bottom > -200;
+  }
+  function maybeLoad() { if (!apiRequested && document.visibilityState !== 'hidden' && nearViewport()) loadApi(); }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (en) { return en.isIntersecting; })) { io.disconnect(); maybeLoad(); }
+    }, { rootMargin: '200px 0px' });
+    io.observe(card);
+  }
+  setTimeout(maybeLoad, 1500);
+  window.addEventListener('scroll', maybeLoad, { passive: true });
+  document.addEventListener('visibilitychange', maybeLoad);
 })();
 </script>
 <!-- ▼ 광고 캠페인 꼬리표 → 예약금 결제번호 연결 (러버블 인입 대시보드 요청, 2026-10-08) — </body> 바로 전 ▼ -->
