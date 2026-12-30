@@ -153,13 +153,13 @@
       ["남*철", "딱 필요한 것만 짚어주셔서 효율적이었어요."],
       ["조*영", "친구들이 스타일리스트 붙였냐고 묻습니다."],
       ["배*훈", "어색할까 걱정했는데 정말 편하게 진행됐어요."],
-      ["문*기", "퍼스널컬러 진단 받고 쇼핑이 쉬워졌어요."],
+      null,
       ["신*우", "한 번의 디렉팅으로 방향이 완전히 잡혔습니다."]
     ];
     function set() {
       var s = "";
       for (var i = 1; i <= 16; i++) {
-        var rv = REVIEWS[i - 1];
+        var rv = REVIEWS[i - 1]; if (!rv) continue;
         s += '<div class="look-card">' +
                '<div class="imgslot" data-label="look-' + i + '.jpg">' +
                '<img src="images/look-' + i + '.jpg" alt="스타일 ' + i + '" onerror="this.style.display=\'none\'"></div>' +

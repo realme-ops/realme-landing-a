@@ -76,13 +76,13 @@
       ["남*철", "상견례 자리 코디까지 챙겨주셔서 든든했어요."],
       ["조*영", "여자친구가 스타일 좋아졌다고 먼저 칭찬해요."],
       ["배*훈", "어색할까 걱정했는데 연애 상담까지 받은 기분이에요."],
-      ["문*기", "퍼스널컬러 알고 나서 데이트룩이 쉬워졌어요."],
+      null,
       ["신*우", "한 번의 디렉팅으로 연애 준비가 끝났습니다."]
     ];
     function set() {
       var s = "";
       for (var i = 1; i <= 16; i++) {
-        var rv = REVIEWS[i - 1];
+        var rv = REVIEWS[i - 1]; if (!rv) continue;
         s += '<div class="look-card">' +
                '<div class="imgslot" data-label="look-' + i + '.jpg">' +
                '<img src="images/look-' + i + '.jpg" alt="스타일 ' + i + '" onerror="this.style.display=\'none\'"></div>' +
